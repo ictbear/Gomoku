@@ -1,17 +1,23 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include "game.h"
 #include<stdio.h>
-void print_board(int board[BOARD_SIZE][BOARD_SIZE]) {
-	for (int row = 0; row < BOARD_SIZE; row++) {
-		for (int col = 0; col < BOARD_SIZE; col++) {
-			if (board[row][col] == EMPTY) { printf(". "); }
-			else if (board[row][col] == BLACK) { printf("x ");}
-			else { printf("o "); }
-		}
-		printf("\n");
-	}
-}
+#include <windows.h>
 int main() {
+	SetConsoleOutputCP(CP_UTF8);
 	Game game;
 	game_init(&game);
-	print_board(game.board);
+	print_board(&game);
+	char col;
+	int lastcol, lastrow;
+	while (1) {
+		printf(game.current_color == BLACK ? "请黑方落子" : "请白方落子");
+		if (scanf(" %c%d", &col, &lastrow) != 2) {
+			break;
+		}
+		lastcol = col - 'A';
+		lastrow -= 1;
+		if (!game_play_move(&game, lastcol, lastrow)) { continue; }
+		print_board(&game);
+		if (game_check_win(&game)) { break; }
+ 	}
 }

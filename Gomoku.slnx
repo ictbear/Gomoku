@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Gomoku/Gomoku.vcxproj" />
+  <Project Path="Gomoku/Gomoku.vcxproj" Id="d95e7edf-3fca-4d41-af84-cb3fa0930fe8" />
 </Solution>
