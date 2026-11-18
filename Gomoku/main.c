@@ -12,12 +12,17 @@ int main() {
 	while (1) {
 		printf(game.current_color == BLACK ? "请黑方落子" : "请白方落子");
 		if (scanf(" %c%d", &col, &lastrow) != 2) {
-			break;
+			printf("输入格式有误！");
+			continue;
 		}
 		lastcol = col - 'A';
 		lastrow -= 1;
 		if (!game_play_move(&game, lastcol, lastrow)) { continue; }
 		print_board(&game);
+		if (game_check_forbidden(&game, lastrow, lastcol, game.board[lastrow][lastcol])) {
+			printf("禁手了扎啤，白方获胜");
+			break;
+		}
 		if (game_check_win(&game)) { break; }
  	}
 }

@@ -46,7 +46,7 @@ void print_board(const Game* game) {
 	printf("\n");
 }
 //是否越界
-int outside(int col, int row) {
+int outside(int row, int col) {
 	if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) {
 		return 1;
 	}
@@ -75,38 +75,167 @@ int game_play_move(Game* game, int col, int row) {
 	game->move_count++;
 	game->last_col = col;
 	game->last_row = row;
+
 	return 1;
 }
+
+
+//判断连续棋子数量
+int count_consequtive(const Game* game, int row, int col, int dx, int dy) {
+	int color = game->board[row][col];
+	int i = 0, j = 0;
+	while(1) {
+		if (outside(row + dy * (i + 1), col + dx * (i + 1))) {
+			break;
+		}
+		else if (game->board[row + dy * (i + 1)][col + dx * (i + 1)] != color) {
+			break;
+		}
+		else { i++; }
+	}
+	while(1) {
+		if (outside(row - dy * (j + 1), col - dx * (j + 1))) {
+			break;
+		}
+		else if (game->board[row - dy * (j + 1)][col - dx * (j + 1)] != color) {
+			break;
+		}
+		else { j++; }
+	}
+	return i + j + 1;
+}
+//判断长连
+int is_overline(const Game* game, int row, int col) {
+	if (game->board[row][col] != BLACK) return 0;
+	if (count_consequtive(game, row, col, 1, 0) > 5) return 1;
+	if (count_consequtive(game, row, col, 0, 1) > 5) return 1;
+	if (count_consequtive(game, row, col, 1, 1) > 5) return 1;
+	if (count_consequtive(game, row, col, -1, 1) > 5) return 1;
+	return 0;
+}
+
 //判断五连
-game_check_win(const Game* game) {
-	int direct_x[4] = { 1, 0, 1, 1 };
-	int direct_y[4] = { 0, 1, 1, -1 };
-	int color = game->board[game->last_row][game->last_col];
-	for (int direct_mode = 0; direct_mode < 4; direct_mode++) {//0,1,2,3分别对应横、竖、上斜、下斜
-		int i = 0, j = 0;
-		for (int k = 0; k < 5; k++) {
-			if (outside(game->last_col + direct_x[direct_mode] * (i + 1), game->last_row + direct_y[direct_mode] * (i + 1))) {
-				break;
-			}
-			else if (game->board[game->last_row + direct_y[direct_mode] * (i + 1)][game->last_col + direct_x[direct_mode] * (i + 1)] != color) {
-				break;
-			}
-			else { i++; }
+int game_check_win(const Game* game) {
+	int row = game->last_row;
+	int col = game->last_col;
+	if (row < 0 || col < 0) return 0;
+	int color = game->board[row][col];
+	int dx[4] = { 1, 0, 1, 1 };
+	int dy[4] = { 0, 1, 1, -1 };
+	for (int d = 0; d < 4; d++) {
+		int count = count_consequtive(game, row, col, dx[d], dy[d]);
+		if (color == BLACK && count == 5) {
+			printf("黑胜");
+			return 1;
 		}
-		for (int k = 0; k < 5; k++) {
-			if (outside(game->last_col - direct_x[direct_mode] * (j + 1), game->last_row - direct_y[direct_mode] * (j + 1))) {
-				break;
-			}
-			else if (game->board[game->last_row - direct_y[direct_mode] * (j + 1)][game->last_col - direct_x[direct_mode] * (j + 1)] != color) {
-				break;
-			}
-			else { j++; }
-		}
-		if (i + j >= 4) {
-			printf(color == BLACK ? "黑胜" : "白胜");
+		if (color == WHITE && count >= 5) {
+			printf("白胜");
 			return 1;
 		}
 	}
 	return 0;
 }
-	
+
+//给定坐标、方向，判断参与形成活四数量(最多一个)
+ int count_open_four(Game* game, int row, int col, int dx, int dy) {
+	int start = -4, end = 4, color = game->board[row][col];
+	while (outside(row + start * dy, col + start * dx)) start++;
+	while (outside(row + end * dy, col + end * dx)) end--;
+	for (int i = start; i <= end - 5; i++) {
+		if (game->board[row + i * dy][col + i * dx] == EMPTY && 
+			game->board[row + (i + 5) * dy][col + (i + 5) * dx] == EMPTY) {
+			if (game->board[row + (i + 1) * dy][col + (i + 1) * dx] == color &&
+				count_consequtive(game, row + (i + 1) * dy, col + (i + 1) * dx, dx, dy) == 4) {
+				if (!game_check_forbidden(game, row + i * dy, col + i * dx, color) &&
+					!game_check_forbidden(game, row + (i + 5) * dy, col + (i + 5) * dx, color))
+					return 1;
+			}
+			else continue;
+		}
+	}
+	return 0;
+}
+
+//给定坐标、方向，判断参与形成冲四数量
+ int count_close_four(Game* game, int row, int col, int dx, int dy) {
+	int start = -4, end = 4, color = game->board[row][col], count = 0;
+	while (outside(row + start * dy, col + start * dx)) start++;
+	while (outside(row + end * dy, col + end * dx)) end--;
+	for (int i = start; i <= end; i++) {
+		int r = row + i * dy;
+		int c = col + i * dx;
+		if (game->board[r][c] != EMPTY) continue;
+		game->board[r][c] = color;
+		int result = count_consequtive(game, row, col, dx, dy);
+		game->board[r][c] = EMPTY;
+		if (result == 5) count++;
+	}
+	return count - 2 * count_open_four(game, row, col, dx, dy);
+}
+
+ //四四禁手
+int is_double_four(Game* game, int row, int col) {
+	int count_fours = 0;
+	int dx[4] = { 1, 0, 1, 1 };
+	int dy[4] = { 0, 1, 1, -1 };
+	if (game->board[row][col] != BLACK) return 0;
+	for (int i = 0; i <= 3; i++) {
+		count_fours += count_open_four(game, row, col, dx[i], dy[i]);
+		count_fours += count_close_four(game, row, col, dx[i], dy[i]);
+	}
+	return count_fours >= 2;
+ }
+
+//给定坐标、方向判断参与形成活三数量
+int count_open_three(Game* game, int row, int col, int dx, int dy) {
+	if (count_open_four(game, row, col, dx, dy)) return 0;
+	int start = -3, end = 3, color = game->board[row][col];
+	while (outside(row + start * dy, col + start * dx)) start++;
+	while (outside(row + end * dy, col + end * dx)) end--;
+	for (int i = start; i <= end; i++) {
+		if (game->board[row + i * dy][col + i * dx] != EMPTY) continue;
+		game->board[row + i * dy][col + i * dx] = color;
+		if (!count_open_four(game, row, col, dx, dy)) {
+			game->board[row + i * dy][col + i * dx] = EMPTY;
+			continue;
+		}
+		if (!game_check_forbidden(game, row + i * dy, col + i * dx, color)) {
+			game->board[row + i * dy][col + i * dx] = EMPTY;
+			return 1;
+		}
+		game->board[row + i * dy][col + i * dx] = EMPTY;
+	}
+	return 0;
+}
+//三三禁手
+int is_double_three(Game* game, int row, int col) {
+	int count_threes = 0;
+	int dx[4] = { 1, 0, 1, 1 };
+	int dy[4] = { 0, 1, 1, -1 };
+	if (game->board[row][col] != BLACK) return 0;
+	for (int i = 0; i <= 3; i++) {
+		count_threes += count_open_three(game, row, col, dx[i], dy[i]);
+	}
+	return count_threes >= 2;
+}
+
+
+
+
+int game_check_forbidden(Game* game, int row, int col, int color) {
+	if (color != BLACK) return 0;
+	int init_color = game->board[row][col];
+	int dx[4] = { 1, 0, 1, 1 };
+	int dy[4] = { 0, 1, 1, -1 };
+	int results = 0;
+	game->board[row][col] = color;
+	for (int i = 0; i < 4; i++) {
+		if (count_consequtive(game, row, col, dx[i], dy[i]) == 5) {
+			game->board[row][col] = init_color;
+			return 0;  //五连优先
+		}
+	}
+	results = is_overline(game, row, col) || is_double_four(game, row, col) || is_double_three(game, row, col);
+	game->board[row][col] = init_color;
+	return results;
+}
