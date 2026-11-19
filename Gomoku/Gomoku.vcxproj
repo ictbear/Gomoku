@@ -142,6 +142,7 @@
   <ItemGroup>
     <ClCompile Include="game.c" />
     <ClCompile Include="main.c" />
+    <ClCompile Include="pattern.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="game.h" />

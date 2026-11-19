@@ -53,9 +53,9 @@ int outside(int row, int col) {
 	return 0;
 }
 //落子
-int game_play_move(Game* game, int col, int row) {
+int game_play_move(Game* game, int row, int col) {
 	//越界
-	if (outside(col, row)) {
+	if (outside(row, col)) {
 		printf("超出棋盘范围！");
 		return 0;
 	}
@@ -78,7 +78,6 @@ int game_play_move(Game* game, int col, int row) {
 
 	return 1;
 }
-
 
 //判断连续棋子数量
 int count_consequtive(const Game* game, int row, int col, int dx, int dy) {
@@ -125,11 +124,11 @@ int game_check_win(const Game* game) {
 	for (int d = 0; d < 4; d++) {
 		int count = count_consequtive(game, row, col, dx[d], dy[d]);
 		if (color == BLACK && count == 5) {
-			printf("黑胜");
+			printf("黑胜\n");
 			return 1;
 		}
 		if (color == WHITE && count >= 5) {
-			printf("白胜");
+			printf("白胜\n");
 			return 1;
 		}
 	}
@@ -139,6 +138,7 @@ int game_check_win(const Game* game) {
 //给定坐标、方向，判断参与形成活四数量(最多一个)
  int count_open_four(Game* game, int row, int col, int dx, int dy) {
 	int start = -4, end = 4, color = game->board[row][col];
+	//把范围缩小到界内
 	while (outside(row + start * dy, col + start * dx)) start++;
 	while (outside(row + end * dy, col + end * dx)) end--;
 	for (int i = start; i <= end - 5; i++) {
@@ -170,6 +170,7 @@ int game_check_win(const Game* game) {
 		game->board[r][c] = EMPTY;
 		if (result == 5) count++;
 	}
+	//每个活四按这种算法会计入2次（补左右各一次），因此结果应减去两倍活四数量
 	return count - 2 * count_open_four(game, row, col, dx, dy);
 }
 
@@ -179,6 +180,7 @@ int is_double_four(Game* game, int row, int col) {
 	int dx[4] = { 1, 0, 1, 1 };
 	int dy[4] = { 0, 1, 1, -1 };
 	if (game->board[row][col] != BLACK) return 0;
+	//遍历四个方向
 	for (int i = 0; i <= 3; i++) {
 		count_fours += count_open_four(game, row, col, dx[i], dy[i]);
 		count_fours += count_close_four(game, row, col, dx[i], dy[i]);
@@ -218,8 +220,6 @@ int is_double_three(Game* game, int row, int col) {
 	}
 	return count_threes >= 2;
 }
-
-
 
 
 int game_check_forbidden(Game* game, int row, int col, int color) {

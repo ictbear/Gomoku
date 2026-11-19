@@ -24,3 +24,4 @@ int is_double_four(Game* game, int row, int col); //四四禁手
 int count_open_three(Game* game, int row, int col, int dx, int dy); //给定坐标、方向判断参与形成活三数量
 int is_double_three(Game* game, int row, int col); //三三禁手
 
+
