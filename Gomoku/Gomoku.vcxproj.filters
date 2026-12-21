@@ -21,12 +21,24 @@
     <ClCompile Include="game.c">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="pattern.c">
+    <ClCompile Include="evaluate.c">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="search.c">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="search_doom.c">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="game.h">
+      <Filter>源文件</Filter>
+    </ClInclude>
+    <ClInclude Include="evaluate.h">
+      <Filter>源文件</Filter>
+    </ClInclude>
+    <ClInclude Include="search.h">
       <Filter>源文件</Filter>
     </ClInclude>
   </ItemGroup>
